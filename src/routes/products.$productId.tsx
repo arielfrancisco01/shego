@@ -1,17 +1,23 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowRight, Heart, Minus, Plus, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DemoNote, ProductGrid, Storefront } from "@/components/marketplace/storefront";
-import { formatPrice, getProduct, products } from "@/lib/marketplace-data";
+import { ProductGridSkeleton } from "@/components/marketplace/catalog-ui";
+import { isNotFound, productQuery, toProduct, useRelatedProducts } from "@/lib/catalog";
+import { formatPrice } from "@/lib/marketplace-data";
 import { useMarketplace } from "@/lib/marketplace-store";
 
 export const Route = createFileRoute("/products/$productId")({
-  loader: ({ params }) => {
-    const product = getProduct(params.productId);
-    if (!product) throw notFound();
-    return product;
+  // Corre no servidor (SSR) e nas navegações: o HTML e as meta tags já trazem o produto real.
+  loader: async ({ params, context }) => {
+    try {
+      return await context.queryClient.ensureQueryData(productQuery(params.productId));
+    } catch (error) {
+      if (isNotFound(error)) throw notFound();
+      throw error;
+    }
   },
   head: ({ loaderData }) => ({
     meta: [
@@ -27,11 +33,13 @@ export const Route = createFileRoute("/products/$productId")({
 });
 
 function ProductDetailPage() {
-  const product = Route.useLoaderData();
+  const apiProduct = Route.useLoaderData();
+  const product = useMemo(() => toProduct(apiProduct), [apiProduct]);
   const { addToCart, favorites, toggleFavorite } = useMarketplace();
   const [quantity, setQuantity] = useState(1);
   const favorite = favorites.includes(product.id);
-  const relatedProducts = products.filter((item) => item.id !== product.id).slice(0, 4);
+  const related = useRelatedProducts(apiProduct.slug);
+  const relatedProducts = (related.data ?? []).map(toProduct);
 
   function addToBag() {
     addToCart(product.id, quantity);
@@ -88,7 +96,7 @@ function ProductDetailPage() {
         </section>
         <section className="related-products">
           <div className="section-heading"><div><span className="eyebrow">Talvez também goste</span><h2>Mais para descobrir.</h2></div><Button asChild variant="link" className="section-link"><Link to="/products" search={{ q: "", category: product.category }}>Ver categoria <ArrowRight /></Link></Button></div>
-          <ProductGrid items={relatedProducts} />
+          {related.isPending ? <ProductGridSkeleton count={4} /> : relatedProducts.length ? <ProductGrid items={relatedProducts} /> : null}
         </section>
       </div>
     </Storefront>

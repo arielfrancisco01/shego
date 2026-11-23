@@ -63,8 +63,8 @@ function CheckoutPage() {
                   <legend><span>02</span> Entrega</legend>
                   <div className="form-field"><Label htmlFor="checkout-address">Endereço</Label><Input id="checkout-address" required autoComplete="street-address" placeholder="Rua, bairro e referência" /></div>
                   <div className="form-two-columns">
-                    <div className="form-field"><Label htmlFor="checkout-city">Cidade</Label><Input id="checkout-city" required defaultValue="Luanda" /></div>
-                    <div className="form-field"><Label htmlFor="checkout-province">Província</Label><Input id="checkout-province" required defaultValue="Luanda" /></div>
+                    <div className="form-field"><Label htmlFor="checkout-city">Cidade</Label><Input id="checkout-city" required placeholder="Indique a cidade" /></div>
+                    <div className="form-field"><Label htmlFor="checkout-province">Província</Label><Input id="checkout-province" required placeholder="Indique a província" /></div>
                   </div>
                   <p className="checkout-helper">A modalidade e o custo de entrega são combinados com a loja.</p>
                 </fieldset>

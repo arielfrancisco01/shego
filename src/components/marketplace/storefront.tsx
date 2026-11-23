@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth";
 import { useMarketplace } from "@/lib/marketplace-store";
 import { formatPrice, products, type Product } from "@/lib/marketplace-data";
 
@@ -33,7 +34,7 @@ function AnnouncementBar() {
   return (
     <div className="announcement-bar">
       <span>O melhor da descoberta, à sua porta.</span>
-      <span className="announcement-location">Entrega em Luanda e arredores</span>
+      <span className="announcement-location">Entrega e prazo a combinar com a loja</span>
     </div>
   );
 }
@@ -41,6 +42,7 @@ function AnnouncementBar() {
 function Header() {
   const navigate = useNavigate({ from: "/" });
   const { cart, favorites } = useMarketplace();
+  const { user, status } = useAuth();
   const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const cartCount = cart.reduce((sum, line) => sum + line.quantity, 0);
@@ -87,10 +89,17 @@ function Header() {
             </Link>
           </Button>
           <Button asChild variant="ghost" className="header-action">
-            <Link to="/account" aria-label="A minha conta">
-              <UserRound />
-              <span>Conta</span>
-            </Link>
+            {status === "authenticated" && user ? (
+              <Link to="/account" aria-label={`A minha conta, ${user.name}`}>
+                <UserRound />
+                <span>{user.name.split(" ")[0]}</span>
+              </Link>
+            ) : (
+              <Link to="/login" search={{}} aria-label="Entrar na conta">
+                <UserRound />
+                <span>Entrar</span>
+              </Link>
+            )}
           </Button>
           <Button asChild variant="ghost" className="header-action cart-action">
             <Link to="/cart" aria-label={`Carrinho, ${cartCount} artigos`}>
@@ -169,13 +178,18 @@ export function Footer() {
 
 export function MobileDock() {
   const { cart } = useMarketplace();
+  const { status } = useAuth();
   const count = cart.reduce((sum, line) => sum + line.quantity, 0);
   return (
     <nav className="mobile-dock" aria-label="Navegação móvel">
       <Link to="/products" search={{ q: "", category: "" }}><Search /><span>Explorar</span></Link>
       <Link to="/favorites"><Heart /><span>Favoritos</span></Link>
       <Link to="/cart"><ShoppingBag /><span>Sacola{count > 0 ? ` (${count})` : ""}</span></Link>
-      <Link to="/account"><UserRound /><span>Conta</span></Link>
+      {status === "authenticated" ? (
+        <Link to="/account"><UserRound /><span>Conta</span></Link>
+      ) : (
+        <Link to="/login" search={{}}><UserRound /><span>Entrar</span></Link>
+      )}
     </nav>
   );
 }

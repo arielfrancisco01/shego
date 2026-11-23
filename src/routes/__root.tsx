@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AuthProvider } from "@/lib/auth";
 import { MarketplaceProvider } from "@/lib/marketplace-store";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -85,12 +86,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Shego — marketplace" },
       { name: "description", content: "Descubra lojas e produtos no marketplace Shego." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "Shego" },
       { property: "og:title", content: "Shego — marketplace" },
       { property: "og:description", content: "Descubra lojas e produtos no marketplace Shego." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -128,11 +128,13 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <MarketplaceProvider>
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
-        <Toaster richColors position="top-center" />
-      </MarketplaceProvider>
+      <AuthProvider>
+        <MarketplaceProvider>
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+          <Toaster richColors position="top-center" />
+        </MarketplaceProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

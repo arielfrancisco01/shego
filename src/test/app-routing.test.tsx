@@ -25,6 +25,11 @@ describe("App routing", () => {
       "/favorites",
       "/account",
       "/seller",
+      "/login",
+      "/register",
+      "/forgot-password",
+      "/reset-password",
+      "/email-verification",
     ];
 
     for (const path of paths) {

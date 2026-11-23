@@ -5,7 +5,7 @@
  *   build resolves @import from the filesystem. Load those with a <link> in the head() of
  *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
  */
-@import "tailwindcss" source(none);
+@import "tailwindcss";
 @source "../src";
 @import "tw-animate-css";
 
@@ -290,7 +290,6 @@
   .header-main { grid-template-columns: 34px 125px minmax(180px, 1fr) auto; gap: 16px; }
   .category-nav-inner { gap: 18px; overflow-x: auto; }
   .category-nav-inner > a { font-size: 11px; }
-  .seller-nav-link { display: none; }
   .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .category-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -316,6 +315,7 @@
   .category-nav.category-nav-open { display: block; }
   .category-nav-inner { display: flex; flex-direction: column; align-items: stretch; gap: 0; overflow: visible; padding-block: 5px; }
   .category-nav-inner > a { padding: 13px 3px; border-bottom: 1px solid var(--border); color: var(--foreground); font-size: 13px; }
+  .category-nav .seller-nav-link { align-self: flex-start; margin-left: 0; padding: 13px 3px; }
   .campaign-hero { height: 470px; margin-top: 10px; }
   .campaign-hero > img { object-position: 60% center; }
   .campaign-shade { background: linear-gradient(90deg, oklch(0.15 0.02 35 / 75%) 0%, oklch(0.15 0.02 35 / 45%) 60%, oklch(0.15 0.02 35 / 15%) 100%); }
@@ -552,7 +552,10 @@
   .seller-product-list small { color: var(--muted-foreground); font-size: 8px; }
   .seller-product-list strong { font-size: 9px; white-space: nowrap; }
   .seller-product-status { padding: 4px 6px; background: var(--color-sage-soft); color: oklch(0.39 0.1 150); font-size: 8px; white-space: nowrap; }
-  .seller-lower-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 14px; }
+  .seller-lower-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-top: 14px; }
+  .seller-review-rating { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .seller-review-rating strong { font-family: var(--font-display); font-size: 23px; }
+  .seller-review-rating span { color: oklch(0.72 0.15 75); font-size: 11px; }
   .seller-panel > p { color: var(--muted-foreground); font-size: 10px; line-height: 1.6; }
   .seller-placeholder { display: block; padding: 9px; margin-top: 12px; background: var(--muted); color: var(--muted-foreground); font-size: 9px; }
 }
@@ -608,4 +611,22 @@
   .seller-product-list > div { grid-template-columns: 35px minmax(0, 1fr) auto; gap: 7px; }
   .seller-product-list img { width: 35px; height: 35px; }
   .seller-product-status { display: none; }
+}
+
+@layer components {
+  .auth-card { max-width: 440px; margin: 26px auto 40px; }
+  .auth-card .page-title { margin-top: 6px; }
+  .auth-form { display: flex; flex-direction: column; margin-top: 22px; }
+  .auth-submit { width: 100%; height: 42px; margin-top: 6px; border-radius: 2px; font-size: 11px; }
+  .auth-check { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 10px; color: var(--muted-foreground); }
+  .auth-footer { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 10px; color: var(--muted-foreground); }
+  .auth-footer a { color: var(--primary); font-weight: 600; text-decoration: none; }
+  .field-error { margin: 0; color: var(--destructive); font-size: 10px; }
+  .field-hint { margin: 0; color: var(--muted-foreground); font-size: 9px; }
+  .form-message { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--destructive); border-radius: 2px; color: var(--destructive); font-size: 10px; }
+  .form-success { margin: 22px 0 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 2px; background: var(--muted); font-size: 11px; line-height: 1.6; }
+  .account-form { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); max-width: 420px; }
+  .account-form h3 { margin: 0 0 14px; font-family: var(--font-display); font-size: 13px; font-weight: 600; }
+  .verification-banner { align-items: center; flex-wrap: wrap; gap: 10px; }
+  .verification-banner > span { flex: 1; min-width: 200px; }
 }

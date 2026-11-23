@@ -2,8 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CircleCheck, PackageCheck, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import campaignImage from "@/assets/shego-campaign.jpg";
-import { Storefront, ProductGrid, SectionHeading } from "@/components/marketplace/storefront";
-import { categories, products } from "@/lib/marketplace-data";
+import { Storefront, SectionHeading } from "@/components/marketplace/storefront";
+import { ProductShelf } from "@/components/marketplace/catalog-ui";
+import { categories } from "@/lib/marketplace-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -65,7 +66,7 @@ function HomePage() {
 
         <section className="featured-section">
           <SectionHeading eyebrow="Feitos para descobrir" title="Favoritos da comunidade." description="Peças que já conquistaram quem compra por aqui." to="/products" />
-          <ProductGrid items={products.slice(0, 4)} />
+          <ProductShelf filters={{ featured: true, perPage: 4 }} />
         </section>
 
         <section className="seller-banner">
@@ -80,7 +81,7 @@ function HomePage() {
 
         <section className="new-arrivals-section">
           <SectionHeading eyebrow="Acabaram de chegar" title="Novidades para si." description="Uma seleção fresca, escolhida para despertar curiosidade." to="/products" />
-          <ProductGrid items={[...products].reverse().slice(0, 4)} />
+          <ProductShelf filters={{ sort: "newest", perPage: 4 }} />
         </section>
       </div>
     </Storefront>

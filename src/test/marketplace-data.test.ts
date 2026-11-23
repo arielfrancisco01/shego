@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateSubtotal, formatPrice } from "@/lib/marketplace-data";
+import { calculateSubtotal, categories, formatPrice, products } from "@/lib/marketplace-data";
 
 describe("Marketplace demonstration totals", () => {
   it("multiplies each line by its quantity and returns the subtotal in Kwanzas", () => {
@@ -14,5 +14,11 @@ describe("Marketplace demonstration totals", () => {
 
   it("does not include products missing from the demonstration catalog", () => {
     expect(calculateSubtotal([{ productId: "unknown-product", quantity: 3 }])).toBe(0);
+  });
+
+  it("has at least one demonstration product in every visible category", () => {
+    for (const category of categories) {
+      expect(products.some((product) => product.category === category.name), category.name).toBe(true);
+    }
   });
 });
