@@ -10,7 +10,7 @@ export function ProductGridSkeleton({ count = 4 }: { count?: number }) {
       {Array.from({ length: count }, (_, index) => (
         <div className="product-card" key={index}>
           <Skeleton className="aspect-square w-full" />
-          <div className="product-card-details">
+          <div className="product-card-details space-y-2">
             <Skeleton className="h-3 w-1/3" />
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-3 w-1/4" />
