@@ -223,7 +223,6 @@ function ProductListingPage() {
             </Button>
           </div>
         )}
-        <DemoNote />
       </section>
     </Storefront>
   );

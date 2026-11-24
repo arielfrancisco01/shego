@@ -154,7 +154,6 @@ function ProductDetailPage() {
             </div>
           </div>
         </section>
-        <DemoNote />
         <section className="buyer-reviews">
           <div className="section-heading">
             <div>

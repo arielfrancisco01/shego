@@ -135,7 +135,6 @@ function CartPage() {
             </aside>
           </div>
         )}
-        <DemoNote />
       </section>
     </Storefront>
   );

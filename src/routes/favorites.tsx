@@ -60,11 +60,6 @@ function FavoritesPage() {
             }
           />
         )}
-        <DemoNote>
-          {status === "authenticated"
-            ? "Os seus favoritos estão guardados na sua conta."
-            : "Inicie sessão para guardar os favoritos na sua conta. Por agora ficam apenas neste navegador."}
-        </DemoNote>
       </section>
     </Storefront>
   );
