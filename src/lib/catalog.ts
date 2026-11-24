@@ -46,6 +46,8 @@ export type ProductSort = "featured" | "newest" | "popular" | "rating" | "price_
 export type ProductFilters = {
   q?: string | undefined;
   category?: string | undefined;
+  /** Pede só estes produtos (máx. 48). */
+  slugs?: string[] | undefined;
   /** Em Kwanzas (inteiros); a conversão para unidades menores é feita aqui. */
   minPrice?: number | undefined;
   maxPrice?: number | undefined;
@@ -98,6 +100,7 @@ export function toQueryString(filters: ProductFilters): string {
 
   set("q", filters.q?.trim());
   set("category", filters.category);
+  if (filters.slugs && filters.slugs.length > 0) set("slugs", filters.slugs.join(","));
   if (filters.minPrice !== undefined) set("price_min", Math.round(filters.minPrice * MINOR_UNITS));
   if (filters.maxPrice !== undefined) set("price_max", Math.round(filters.maxPrice * MINOR_UNITS));
   if (filters.onSale) set("on_sale", 1);

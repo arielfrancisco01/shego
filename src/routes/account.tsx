@@ -11,12 +11,13 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { DemoNote, Storefront } from "@/components/marketplace/storefront";
+import { Storefront } from "@/components/marketplace/storefront";
 import { Field, FormMessage } from "@/components/marketplace/auth-ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { formatPrice, products } from "@/lib/marketplace-data";
+import { formatPrice } from "@/lib/marketplace-data";
 import { useMarketplace } from "@/lib/marketplace-store";
+import { useFavoriteProducts } from "@/lib/shop-hooks";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
@@ -42,7 +43,7 @@ function AccountPage() {
   const { favorites, ready } = useMarketplace();
   const auth = useAuth();
   const router = useRouter();
-  const savedProducts = products.filter((product) => favorites.includes(product.id));
+  const { saved: savedProducts } = useFavoriteProducts(favorites);
   const user = auth.user;
 
   // Esta página exige sessão: visitantes são enviados para o login.
@@ -209,9 +210,6 @@ function AccountPage() {
             </section>
           </div>
         </div>
-        <DemoNote>
-          Catálogo, favoritos e sacola continuam demonstrativos até serem ligados à API.
-        </DemoNote>
       </section>
     </Storefront>
   );

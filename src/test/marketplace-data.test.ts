@@ -18,7 +18,10 @@ describe("Marketplace demonstration totals", () => {
 
   it("has at least one demonstration product in every visible category", () => {
     for (const category of categories) {
-      expect(products.some((product) => product.category === category.name), category.name).toBe(true);
+      expect(
+        products.some((product) => product.category === category.name),
+        category.name,
+      ).toBe(true);
     }
   });
 });

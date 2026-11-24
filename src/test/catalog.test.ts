@@ -93,4 +93,11 @@ describe("toQueryString", () => {
     expect(params.get("page")).toBe("2");
     expect(params.get("per_page")).toBe("12");
   });
+
+  it("junta os slugs numa lista separada por vírgulas e ignora listas vazias", () => {
+    expect(
+      new URLSearchParams(toQueryString({ slugs: ["a", "b"], perPage: 48 })).get("slugs"),
+    ).toBe("a,b");
+    expect(toQueryString({ slugs: [] })).toBe("");
+  });
 });

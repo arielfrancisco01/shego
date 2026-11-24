@@ -110,27 +110,54 @@ function Header() {
           </Button>
         </nav>
       </div>
-      <nav className={`category-nav ${menuOpen ? "category-nav-open" : ""}`} aria-label="Navegação principal">
+      <nav
+        className={`category-nav ${menuOpen ? "category-nav-open" : ""}`}
+        aria-label="Navegação principal"
+      >
         <div className="site-container category-nav-inner">
           <Link to="/products" search={{ q: "", category: "" }} onClick={() => setMenuOpen(false)}>
             Explorar tudo
           </Link>
-          <Link to="/products" search={{ q: "", category: "Moda" }} onClick={() => setMenuOpen(false)}>
+          <Link
+            to="/products"
+            search={{ q: "", category: "Moda" }}
+            onClick={() => setMenuOpen(false)}
+          >
             Moda
           </Link>
-          <Link to="/products" search={{ q: "", category: "Tecnologia" }} onClick={() => setMenuOpen(false)}>
+          <Link
+            to="/products"
+            search={{ q: "", category: "Tecnologia" }}
+            onClick={() => setMenuOpen(false)}
+          >
             Tecnologia
           </Link>
-          <Link to="/products" search={{ q: "", category: "Acessórios" }} onClick={() => setMenuOpen(false)}>
+          <Link
+            to="/products"
+            search={{ q: "", category: "Acessórios" }}
+            onClick={() => setMenuOpen(false)}
+          >
             Acessórios
           </Link>
-          <Link to="/products" search={{ q: "", category: "Casa" }} onClick={() => setMenuOpen(false)}>
+          <Link
+            to="/products"
+            search={{ q: "", category: "Casa" }}
+            onClick={() => setMenuOpen(false)}
+          >
             Casa & decoração
           </Link>
-          <Link to="/products" search={{ q: "", category: "Desporto" }} onClick={() => setMenuOpen(false)}>
+          <Link
+            to="/products"
+            search={{ q: "", category: "Desporto" }}
+            onClick={() => setMenuOpen(false)}
+          >
             Desporto
           </Link>
-          <Link to="/products" search={{ q: "", category: "Beleza" }} onClick={() => setMenuOpen(false)}>
+          <Link
+            to="/products"
+            search={{ q: "", category: "Beleza" }}
+            onClick={() => setMenuOpen(false)}
+          >
             Beleza
           </Link>
           <Link to="/seller" className="seller-nav-link" onClick={() => setMenuOpen(false)}>
@@ -147,15 +174,25 @@ export function Footer() {
     <footer className="site-footer">
       <div className="site-container footer-main">
         <div className="footer-brand">
-          <Link to="/" className="wordmark">shego<span>.</span></Link>
+          <Link to="/" className="wordmark">
+            shego<span>.</span>
+          </Link>
           <p>Boas descobertas, bons negócios. Tudo num só lugar.</p>
-          <div className="footer-market-label"><span className="footer-dot" /> Feito para Angola</div>
+          <div className="footer-market-label">
+            <span className="footer-dot" /> Feito para Angola
+          </div>
         </div>
         <div className="footer-column">
           <h2>Descobrir</h2>
-          <Link to="/products" search={{ q: "", category: "" }}>Todos os produtos</Link>
-          <Link to="/products" search={{ q: "", category: "Moda" }}>Moda & acessórios</Link>
-          <Link to="/products" search={{ q: "", category: "Tecnologia" }}>Tecnologia</Link>
+          <Link to="/products" search={{ q: "", category: "" }}>
+            Todos os produtos
+          </Link>
+          <Link to="/products" search={{ q: "", category: "Moda" }}>
+            Moda & acessórios
+          </Link>
+          <Link to="/products" search={{ q: "", category: "Tecnologia" }}>
+            Tecnologia
+          </Link>
         </div>
         <div className="footer-column">
           <h2>A Shego</h2>
@@ -182,13 +219,28 @@ export function MobileDock() {
   const count = cart.reduce((sum, line) => sum + line.quantity, 0);
   return (
     <nav className="mobile-dock" aria-label="Navegação móvel">
-      <Link to="/products" search={{ q: "", category: "" }}><Search /><span>Explorar</span></Link>
-      <Link to="/favorites"><Heart /><span>Favoritos</span></Link>
-      <Link to="/cart"><ShoppingBag /><span>Sacola{count > 0 ? ` (${count})` : ""}</span></Link>
+      <Link to="/products" search={{ q: "", category: "" }}>
+        <Search />
+        <span>Explorar</span>
+      </Link>
+      <Link to="/favorites">
+        <Heart />
+        <span>Favoritos</span>
+      </Link>
+      <Link to="/cart">
+        <ShoppingBag />
+        <span>Sacola{count > 0 ? ` (${count})` : ""}</span>
+      </Link>
       {status === "authenticated" ? (
-        <Link to="/account"><UserRound /><span>Conta</span></Link>
+        <Link to="/account">
+          <UserRound />
+          <span>Conta</span>
+        </Link>
       ) : (
-        <Link to="/login" search={{}}><UserRound /><span>Entrar</span></Link>
+        <Link to="/login" search={{}}>
+          <UserRound />
+          <span>Entrar</span>
+        </Link>
       )}
     </nav>
   );
@@ -204,7 +256,12 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="product-card">
       <div className="product-image-wrap">
-        <Link to="/products/$productId" params={{ productId: product.id }} className="product-image-link" aria-label={`Ver ${product.name}`}>
+        <Link
+          to="/products/$productId"
+          params={{ productId: product.id }}
+          className="product-image-link"
+          aria-label={`Ver ${product.name}`}
+        >
           <img src={product.image} alt={product.name} width={1024} height={1024} loading="lazy" />
         </Link>
         {discount && <span className="discount-tag">−{discount}%</span>}
@@ -212,7 +269,11 @@ export function ProductCard({ product }: { product: Product }) {
           variant="secondary"
           size="icon"
           className={`favorite-button ${favorite ? "favorite-active" : ""}`}
-          aria-label={favorite ? `Remover ${product.name} dos favoritos` : `Guardar ${product.name} nos favoritos`}
+          aria-label={
+            favorite
+              ? `Remover ${product.name} dos favoritos`
+              : `Guardar ${product.name} nos favoritos`
+          }
           aria-pressed={favorite}
           onClick={() => toggleFavorite(product.id)}
         >
@@ -220,9 +281,19 @@ export function ProductCard({ product }: { product: Product }) {
         </Button>
       </div>
       <div className="product-card-details">
-        <span className="product-seller">{product.seller} <span className="stock-indicator">{product.stock < 8 ? "Poucas unidades" : "Em stock"}</span></span>
-        <Link to="/products/$productId" params={{ productId: product.id }} className="product-name">{product.name}</Link>
-        <div className="product-rating"><span>★</span> {product.rating.toFixed(1)} <span className="rating-reviews">({product.reviews})</span></div>
+        <span className="product-seller">
+          {product.seller}{" "}
+          <span className="stock-indicator">
+            {product.stock < 8 ? "Poucas unidades" : "Em stock"}
+          </span>
+        </span>
+        <Link to="/products/$productId" params={{ productId: product.id }} className="product-name">
+          {product.name}
+        </Link>
+        <div className="product-rating">
+          <span>★</span> {product.rating.toFixed(1)}{" "}
+          <span className="rating-reviews">({product.reviews})</span>
+        </div>
         <div className="product-price-row">
           <strong>{formatPrice(product.price)}</strong>
           {product.oldPrice && <del>{formatPrice(product.oldPrice)}</del>}
@@ -245,12 +316,24 @@ export function ProductCard({ product }: { product: Product }) {
 export function ProductGrid({ items = products }: { items?: Product[] }) {
   return (
     <div className="product-grid">
-      {items.map((product) => <ProductCard key={product.id} product={product} />)}
+      {items.map((product) => (
+        <ProductCard key={product.id} product={product} />
+      ))}
     </div>
   );
 }
 
-export function SectionHeading({ eyebrow, title, description, to }: { eyebrow: string; title: string; description?: string; to?: "/products" }) {
+export function SectionHeading({
+  eyebrow,
+  title,
+  description,
+  to,
+}: {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  to?: "/products";
+}) {
   return (
     <div className="section-heading">
       <div>
@@ -260,18 +343,37 @@ export function SectionHeading({ eyebrow, title, description, to }: { eyebrow: s
       </div>
       {to && (
         <Button asChild variant="link" className="section-link">
-          <Link to={to} search={{ q: "", category: "" }}>Ver todos <ArrowRight /></Link>
+          <Link to={to} search={{ q: "", category: "" }}>
+            Ver todos <ArrowRight />
+          </Link>
         </Button>
       )}
     </div>
   );
 }
 
-export function DemoNote({ children = "Experiência demonstrativa. Os produtos, vendedores e preços apresentados são ilustrativos." }: { children?: string }) {
-  return <div className="demo-note"><BadgeCheck aria-hidden="true" /><span>{children}</span></div>;
+export function DemoNote({
+  children = "Experiência demonstrativa. Os produtos, vendedores e preços apresentados são ilustrativos.",
+}: {
+  children?: string;
+}) {
+  return (
+    <div className="demo-note">
+      <BadgeCheck aria-hidden="true" />
+      <span>{children}</span>
+    </div>
+  );
 }
 
-export function EmptyState({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
+export function EmptyState({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description: string;
+  action?: ReactNode;
+}) {
   return (
     <div className="empty-state">
       <ShoppingBag aria-hidden="true" />
@@ -283,5 +385,11 @@ export function EmptyState({ title, description, action }: { title: string; desc
 }
 
 export function BrowseButton() {
-  return <Button asChild><Link to="/products" search={{ q: "", category: "" }}>Explorar produtos <ArrowRight /></Link></Button>;
+  return (
+    <Button asChild>
+      <Link to="/products" search={{ q: "", category: "" }}>
+        Explorar produtos <ArrowRight />
+      </Link>
+    </Button>
+  );
 }
