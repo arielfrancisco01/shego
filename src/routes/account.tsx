@@ -7,16 +7,20 @@ import {
   MapPin,
   PackageCheck,
   Settings2,
+  Truck,
   UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Storefront } from "@/components/marketplace/storefront";
+import { DemoNote, Storefront } from "@/components/marketplace/storefront";
 import { Field, FormMessage } from "@/components/marketplace/auth-ui";
+import { AddressesPanel } from "@/components/marketplace/address-ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatPrice } from "@/lib/marketplace-data";
 import { useMarketplace } from "@/lib/marketplace-store";
+import { deliveryStatusLabel, orderStatusLabel, toKwanzas } from "@/lib/orders-api";
+import { useAddresses, useOrders } from "@/lib/orders-hooks";
 import { useFavoriteProducts } from "@/lib/shop-hooks";
 
 export const Route = createFileRoute("/account")({
@@ -44,6 +48,8 @@ function AccountPage() {
   const auth = useAuth();
   const router = useRouter();
   const { saved: savedProducts } = useFavoriteProducts(favorites);
+  const orders = useOrders(1, auth.status === "authenticated");
+  const addresses = useAddresses(auth.status === "authenticated");
   const user = auth.user;
 
   // Esta página exige sessão: visitantes são enviados para o login.
@@ -92,15 +98,20 @@ function AccountPage() {
             <Link to="/favorites">
               <Heart /> Lista de desejos <span>{ready ? favorites.length : "…"}</span>
             </Link>
-            <a href="#orders">
+            <Link to="/orders">
               <PackageCheck /> Encomendas
-            </a>
+            </Link>
             <a href="#addresses">
               <MapPin /> Endereços
             </a>
             <a href="#settings">
               <Settings2 /> Definições
             </a>
+            {user.role === "courier" && (
+              <Link to="/courier">
+                <Truck /> Área do entregador
+              </Link>
+            )}
           </nav>
           <div className="account-content">
             <section className="account-welcome">
@@ -122,7 +133,7 @@ function AccountPage() {
               <div>
                 <PackageCheck />
                 <span>
-                  <strong>0</strong>
+                  <strong>{orders.data ? orders.data.meta.total : "…"}</strong>
                   <small>Encomendas reais</small>
                 </span>
               </div>
@@ -136,7 +147,7 @@ function AccountPage() {
               <div>
                 <MapPin />
                 <span>
-                  <strong>—</strong>
+                  <strong>{addresses.data ? addresses.data.length : "…"}</strong>
                   <small>Endereços guardados</small>
                 </span>
               </div>
@@ -180,23 +191,42 @@ function AccountPage() {
                   <span className="eyebrow">Acompanhe as suas compras</span>
                   <h2>Encomendas recentes</h2>
                 </div>
-              </div>
-              <p className="account-empty">
-                Ainda não tem encomendas. As encomendas reais ficam disponíveis com o checkout.
-              </p>
-            </section>
-            <section className="account-panel" id="addresses">
-              <div className="account-panel-heading">
-                <div>
-                  <span className="eyebrow">Entrega</span>
-                  <h2>Os seus endereços</h2>
-                </div>
-                <Button variant="outline" disabled>
-                  Adicionar endereço
+                <Button asChild variant="link">
+                  <Link to="/orders">
+                    Ver todas <ArrowRight />
+                  </Link>
                 </Button>
               </div>
-              <p className="account-empty">A gestão de endereços chega com o checkout.</p>
+              {orders.data && orders.data.data.length > 0 ? (
+                <div className="order-list">
+                  {orders.data.data.slice(0, 3).map((order) => (
+                    <Link
+                      className="order-row"
+                      key={order.number}
+                      to="/orders/$number"
+                      params={{ number: order.number }}
+                    >
+                      <PackageCheck aria-hidden="true" />
+                      <span className="order-row-main">
+                        <strong>{order.number}</strong>
+                        <small>{new Date(order.placed_at).toLocaleDateString("pt-AO")}</small>
+                      </span>
+                      <span className="status-pill" data-status={order.status}>
+                        {order.delivery && order.status === "placed"
+                          ? deliveryStatusLabel(order.delivery.status)
+                          : orderStatusLabel(order.status)}
+                      </span>
+                      <strong>{formatPrice(toKwanzas(order.total))}</strong>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <p className="account-empty">
+                  {orders.isPending ? "A carregar…" : "Ainda não tem encomendas."}
+                </p>
+              )}
             </section>
+            <AddressesPanel defaultName={user.name} defaultPhone={user.phone ?? ""} />
             <section className="account-panel" id="settings">
               <div className="account-panel-heading">
                 <div>
@@ -210,6 +240,9 @@ function AccountPage() {
             </section>
           </div>
         </div>
+        <DemoNote>
+          Catálogo, favoritos e sacola continuam demonstrativos até serem ligados à API.
+        </DemoNote>
       </section>
     </Storefront>
   );

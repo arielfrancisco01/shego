@@ -58,6 +58,7 @@ type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
+  headers?: Record<string, string>;
 };
 
 async function parseProblem(response: Response): Promise<ProblemDetails> {
@@ -82,7 +83,7 @@ export async function api<T = void>(path: string, options: RequestOptions = {}):
   if (isWrite && !xsrfToken()) await fetchCsrfCookie();
 
   async function send(): Promise<Response> {
-    const headers: Record<string, string> = { Accept: "application/json" };
+    const headers: Record<string, string> = { Accept: "application/json", ...options.headers };
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
     if (isWrite) headers["X-XSRF-TOKEN"] = xsrfToken();
 

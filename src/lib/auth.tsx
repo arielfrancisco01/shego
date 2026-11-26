@@ -7,7 +7,7 @@ export type User = {
   name: string;
   email: string;
   phone: string | null;
-  role: "customer" | "support" | "admin";
+  role: "customer" | "courier" | "support" | "admin";
   email_verified: boolean;
   locale: string;
   created_at: string | null;
