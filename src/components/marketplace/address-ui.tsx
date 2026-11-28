@@ -10,9 +10,11 @@ import {
   createAddress,
   deleteAddress,
   setDefaultAddress,
+  reverseGeocode,
   updateAddress,
   type Address,
   type AddressInput,
+  type ReverseGeocodeResult,
 } from "@/lib/orders-api";
 import { ADDRESSES_KEY, useAddresses, useProvinces } from "@/lib/orders-hooks";
 
@@ -79,6 +81,45 @@ export function toAddressInput(values: AddressFormValues): AddressInput {
   return input;
 }
 
+/**
+ * Aplica ao formulário o que a geocodificação inversa conseguiu identificar. Só substitui os campos
+ * para os quais veio um valor. `missing` lista os campos obrigatórios que continuam vazios.
+ */
+export function mergeGeocoded(
+  values: AddressFormValues,
+  geo: ReverseGeocodeResult,
+): { values: AddressFormValues; missing: string[] } {
+  const merged: AddressFormValues = {
+    ...values,
+    ...(geo.province ? { province: geo.province.slug } : {}),
+    ...(geo.municipality ? { municipality: geo.municipality } : {}),
+    ...(geo.neighbourhood ? { neighbourhood: geo.neighbourhood } : {}),
+    ...(geo.street ? { street: geo.street } : {}),
+  };
+
+  const missing: string[] = [];
+  if (!merged.province) missing.push("província");
+  if (!merged.municipality.trim()) missing.push("município");
+  if (!merged.street.trim()) missing.push("rua");
+
+  return { values: merged, missing };
+}
+
+/** Texto que explica ao utilizador o que foi preenchido e o que falta confirmar. */
+export function describeGeocoded(missing: string[], accuracyMeters: number | undefined): string {
+  const base =
+    missing.length === 0
+      ? "Preenchemos a morada com a sua localização. Confirme os dados antes de continuar."
+      : `Preenchemos o que foi possível. Falta preencher: ${missing.join(", ")}.`;
+
+  const imprecise =
+    accuracyMeters !== undefined && accuracyMeters > 500
+      ? ` A localização é pouco precisa (cerca de ${Math.round(accuracyMeters)} m); confirme se o município e o bairro estão certos.`
+      : "";
+
+  return base + imprecise;
+}
+
 /** Campos da morada (usados nas moradas da conta e no checkout). */
 export function AddressFields({
   values,
@@ -97,24 +138,36 @@ export function AddressFields({
   const provinces = useProvinces();
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string>();
+  const [locationNote, setLocationNote] = useState<string>();
   const set = (field: keyof AddressFormValues) => (event: React.ChangeEvent<HTMLInputElement>) =>
     onChange({ ...values, [field]: event.target.value });
   const err = (field: string) => errors[`${errorPrefix}${field}`];
 
   function useMyLocation() {
     setLocationError(undefined);
+    setLocationNote(undefined);
     if (!("geolocation" in navigator)) {
       setLocationError("O seu navegador não permite obter a localização.");
       return;
     }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        onChange({
-          ...values,
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        });
+      async (position) => {
+        const { latitude, longitude, accuracy } = position.coords;
+        let next: AddressFormValues = { ...values, latitude, longitude };
+
+        try {
+          // Preenche província, município, bairro e rua a partir das coordenadas.
+          const merged = mergeGeocoded(next, await reverseGeocode(latitude, longitude));
+          next = merged.values;
+          setLocationNote(describeGeocoded(merged.missing, accuracy));
+        } catch {
+          setLocationNote(
+            "Guardámos a sua localização, mas não conseguimos preencher a morada. Escreva-a à mão.",
+          );
+        }
+
+        onChange(next);
         setLocating(false);
       },
       () => {
@@ -228,6 +281,11 @@ export function AddressFields({
             >
               Remover
             </button>
+          </span>
+        )}
+        {locationNote && (
+          <span className="field-hint" role="status">
+            {locationNote}
           </span>
         )}
         {locationError && (

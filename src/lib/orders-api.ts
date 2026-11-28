@@ -166,6 +166,17 @@ export const newIdempotencyKey = () =>
 
 // ---------- Pedidos ----------
 
+export type ReverseGeocodeResult = {
+  province: Province | null;
+  municipality: string | null;
+  neighbourhood: string | null;
+  street: string | null;
+};
+
+/** Morada aproximada a partir de coordenadas (campos que não identifica vêm a null). */
+export const reverseGeocode = async (latitude: number, longitude: number) =>
+  (await api<{ data: ReverseGeocodeResult }>(`/geo/reverse?lat=${latitude}&lng=${longitude}`)).data;
+
 export const fetchProvinces = async () => (await api<{ data: Province[] }>("/geo/provinces")).data;
 
 export const fetchAddresses = async () => (await api<{ data: Address[] }>("/me/addresses")).data;
